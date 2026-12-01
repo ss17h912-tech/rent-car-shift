@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>レンタカー店舗管理システム（単体動作版）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: "Meiryo", "Yu Gothic", sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    header {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+    .header-sub {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 2.4fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      border-left: 4px solid #2563eb;
+      padding-left: 10px;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+    .btn-success {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+    .btn-success:hover {
+      background-color: #15803d;
+    }
+    .btn-danger {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+    .btn-danger:hover {
+      background-color: #b91c1c;
+    }
+    .btn-dark {
+      background-color: #475569;
+      color: #ffffff;
+    }
+    .btn-dark:hover {
+      background-color: #334155;
+    }
+    .btn-outline {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+    .btn-outline.active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+    }
+    .input-box {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    /* シフト操作・スタッフ追加 */
+    .shift-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .period-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .staff-add-box {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+    /* シフト・休みの種類カスタム枠 */
+    .type-editor-box {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .type-editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: #334155;
+    }
+    .type-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      min-height: 30px;
+      align-items: center;
+    }
+    .type-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    .type-tag-label {
+      cursor: pointer;
+    }
+    .type-tag-label:hover {
+      text-decoration: underline;
+    }
+    .type-tag-del {
+      background: rgba(0, 0, 0, 0.15);
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: inherit;
+    }
+    .type-tag-del:hover {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+    .type-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    /* シフト表（15日間表示用） */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.shift-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+    table.shift-table th,
+    table.shift-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 4px;
+      min-width: 44px;
+    }
+    table.shift-table th {
+      background-color: #e2e8f0;
+    }
+    .staff-col {
+      min-width: 72px !important;
+      white-space: nowrap;
+    }
+    .shift-cell {
+      cursor: pointer;
+      user-select: none;
+      font-weight: bold;
+      transition: opacity 0.15s;
+    }
+    .shift-cell:hover {
+      opacity: 0.82;
+    }
+    /* カラークラス */
+    .color-gray { background-color: #f1f5f9; color: #475569; }
+    .color-blue { background-color: #dbeafe; color: #1e40af; }
+    .color-yellow { background-color: #fef3c7; color: #92400e; }
+    .color-green { background-color: #dcfce7; color: #166534; }
+    .color-pink { background-color: #fce7f3; color: #9d174d; }
+    .color-purple { background-color: #f3e8ff; color: #6b21a8; }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    /* 健康状態確認 */
+    .health-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .health-row:last-child {
+      border-bottom: none;
+    }
+    .health-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .health-ok {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+    .health-warn {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+    /* チャットエリア */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      background-color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-empty {
+      color: #94a3b8;
+      font-size: 0.88rem;
+    }
+    .chat-msg {
+      max-width: 85%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .chat-msg--mine {
+      align-self: flex-end;
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+    .chat-msg--other {
+      align-self: flex-start;
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+    .chat-meta {
+      font-size: 0.72rem;
+      opacity: 0.8;
+      margin-bottom: 2px;
+    }
+    .chat-form {
+      margin-top: 10px;
+    }
+    .chat-form-row {
+      display: flex;
+      gap: 6px;
+    }
+    .chat-select {
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>レンタカー店舗管理・シフト＆チャットシステム</h1>
+    <span class="header-sub">単体動作モード（ブラウザに自動保存）</span>
+  </header>
+
+  <div class="container">
+    <!-- 左カラム：シフト作成＆健康状態 -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <h2>ワンクリック自動＆手動シフト作成</h2>
+          <button type="button" class="btn btn-dark btn-sm" onclick="resetStaffToDefault()">
+            初期名に戻す
+          </button>
+        </div>
+
+        <div class="shift-controls">
+          <button type="button" class="btn btn-primary" onclick="autoGenerateShift()">
+            自動シフト作成（15日間分）
+          </button>
+          <button type="button" class="btn btn-danger" onclick="clearAllShifts()">
+            すべて休みにリセット
+          </button>
+          <div class="staff-add-box">
+            <input type="text" id="new-staff-name" class="input-box" placeholder="スタッフ名を追加" />
+            <button type="button" class="btn btn-success" onclick="addStaff()">追加</button>
+          </div>
+        </div>
+
+        <!-- 店舗の休み・シフト種類を自由に設定・追加できるエリア -->
+        <div class="type-editor-box">
+          <div class="type-editor-header">
+            <span>シフト・休みの種類（文字クリックで書き換え／×で削除）</span>
+            <button type="button" class="btn btn-dark btn-sm" onclick="clearAllShiftTypes()">
+              初期サンプルをすべて消す
+            </button>
+          </div>
+          <div id="type-tag-list" class="type-tag-list"></div>
+          <div class="type-add-row">
+            <input type="text" id="new-type-name" class="input-box" placeholder="休み・シフトの種類を追加（例: 公休, 有給, 9-18）" style="flex:1; min-width:220px;" />
+            <select id="new-type-color" class="input-box">
+              <option value="color-gray">グレー（休み）</option>
+              <option value="color-blue">青色</option>
+              <option value="color-yellow">黄色</option>
+              <option value="color-green">緑色</option>
+              <option value="color-pink">ピンク</option>
+              <option value="color-purple">紫色</option>
+            </select>
+            <button type="button" class="btn btn-success" onclick="addShiftType()">追加</button>
+          </div>
+        </div>
+
+        <!-- 前半15日・後半15日の切り替えタブ -->
+        <div class="period-tabs">
+          <button type="button" id="tab-first" class="btn btn-sm btn-outline active" onclick="switchPeriod(0)">
+            前半（1日〜15日）
+          </button>
+          <button type="button" id="tab-second" class="btn btn-sm btn-outline" onclick="switchPeriod(1)">
+            後半（16日〜30日）
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="shift-table">
+            <thead>
+              <tr id="shift-thead-row"></tr>
+            </thead>
+            <tbody id="shift-tbody"></tbody>
+          </table>
+        </div>
+        <p id="shift-hint-text" class="hint-text"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>本日の出勤・健康状態確認（クリックで切替）</h2>
+        </div>
+        <div id="health-list"></div>
+      </section>
+    </div>
+
+    <!-- 右カラム：店舗内チャット -->
+    <div>
+      <section class="card chat-box">
+        <div class="card-header">
+          <h2>店舗内連絡チャット</h2>
+          <button type="button" class="btn btn-dark btn-sm" onclick="clearChat()">履歴を消去</button>
+        </div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <form id="chat-form" class="chat-form">
+          <div class="chat-form-row">
+            <select id="chat-sender" class="chat-select"></select>
+            <input
+              type="text"
+              id="chat-input"
+              class="chat-input"
+              placeholder="連絡事項を入力して送信..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary">送信</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // 現在表示中の期間（0 = 前半1〜15日, 1 = 後半16〜30日）
+    let currentPeriod = 0;
+
+    // シフト・休みの種類
+    let shiftTypes = JSON.parse(localStorage.getItem("rentcar_shift_types_v4"));
+    if (!Array.isArray(shiftTypes)) {
+      shiftTypes = [
+        { label: "休み", cls: "color-gray" }
+      ];
+    }
+
+    // スタッフデータ（30日分＝前半15日＋後半15日を保持）
+    function createEmpty30Days() {
+      return new Array(30).fill(0);
+    }
+
+    let staffData = JSON.parse(localStorage.getItem("rentcar_staff_data_v4"));
+    if (!Array.isArray(staffData) || staffData.length === 0) {
+      staffData = [
+        { name: "店長", shifts: createEmpty30Days(), healthy: true },
+        { name: "島田", shifts: createEmpty30Days(), healthy: true }
+      ];
+    } else {
+      // 念のため30日分の長さを保証
+      staffData.forEach((s) => {
+        if (!Array.isArray(s.shifts) || s.shifts.length < 30) {
+          s.shifts = createEmpty30Days();
+        }
+      });
+    }
+
+    // チャット履歴
+    let chatData = JSON.parse(localStorage.getItem("rentcar_chat_data_v4"));
+    if (!Array.isArray(chatData)) {
+      chatData = [];
+    }
+
+    function saveData() {
+      localStorage.setItem("rentcar_shift_types_v4", JSON.stringify(shiftTypes));
+      localStorage.setItem("rentcar_staff_data_v4", JSON.stringify(staffData));
+      localStorage.setItem("rentcar_chat_data_v4", JSON.stringify(chatData));
+    }
+
+    // 前半（1〜15日）・後半（16〜30日）の切り替え
+    function switchPeriod(periodIdx) {
+      currentPeriod = periodIdx;
+      document.getElementById("tab-first").classList.toggle("active", periodIdx === 0);
+      document.getElementById("tab-second").classList.toggle("active", periodIdx === 1);
+      renderShiftTable();
+    }
+
+    // シフト・休みの種類一覧を描画
+    function renderShiftTypes() {
+      const list = document.getElementById("type-tag-list");
+      list.innerHTML = "";
+
+      if (shiftTypes.length === 0) {
+        const emptyMsg = document.createElement("span");
+        emptyMsg.style.fontSize = "0.84rem";
+        emptyMsg.style.color = "#64748b";
+        emptyMsg.textContent = "種類がまだ登録されていません。下の欄から店舗の休みやシフトを追加してください。";
+        list.appendChild(emptyMsg);
+      } else {
+        shiftTypes.forEach((item, idx) => {
+          const tag = document.createElement("span");
+          tag.className = "type-tag " + item.cls;
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "type-tag-label";
+          labelSpan.textContent = item.label;
+          labelSpan.title = "クリックして名前を書き換え";
+          labelSpan.onclick = () => {
+            const newName = prompt("新しい名前を入力してください：", item.label);
+            if (newName !== null && newName.trim() !== "") {
+              shiftTypes[idx].label = newName.trim();
+              saveData();
+              renderAll();
+            }
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "type-tag-del";
+          delBtn.textContent = "×";
+          delBtn.title = "この種類を削除";
+          delBtn.onclick = () => {
+            shiftTypes.splice(idx, 1);
+            staffData.forEach((staff) => {
+              staff.shifts = staff.shifts.map((v) => (v >= shiftTypes.length ? 0 : v));
+            });
+            saveData();
+            renderAll();
+          };
+
+          tag.appendChild(labelSpan);
+          tag.appendChild(delBtn);
+          list.appendChild(tag);
+        });
+      }
+
+      const hint = document.getElementById("shift-hint-text");
+      if (shiftTypes.length > 0) {
+        const orderText = shiftTypes.map((t) => t.label).join(" → ");
+        hint.textContent = `※ 表のマスをポチポチクリックすると「${orderText}」の順で切り替わります。追加・変更は自動保存されます。`;
+      } else {
+        hint.textContent = "※ 上の欄から店舗の休みやシフトの種類を追加すると、表のマスを押して切り替えられるようになります。";
+      }
+    }
+
+    // シフト・休みの種類を追加
+    function addShiftType() {
+      const input = document.getElementById("new-type-name");
+      const colorSelect = document.getElementById("new-type-color");
+      const label = input.value.trim();
+      if (!label) return;
+
+      shiftTypes.push({
+        label: label,
+        cls: colorSelect.value
+      });
+      input.value = "";
+      saveData();
+      renderAll();
+    }
+
+    // 初期サンプルのシフト・休みの種類をすべて消す
+    function clearAllShiftTypes() {
+      shiftTypes = [];
+      staffData.forEach((staff) => {
+        staff.shifts = createEmpty30Days();
+      });
+      saveData();
+      renderAll();
+    }
+
+    // シフト表を描画（選択中の15日間を表示）
+    function renderShiftTable() {
+      const theadRow = document.getElementById("shift-thead-row");
+      const tbody = document.getElementById("shift-tbody");
+      theadRow.innerHTML = "";
+      tbody.innerHTML = "";
+
+      const startIdx = currentPeriod * 15;
+      const endIdx = startIdx + 15;
+
+      // ヘッダー行作成（スタッフ名 + 15日間 + 操作）
+      const nameTh = document.createElement("th");
+      nameTh.textContent = "スタッフ名";
+      nameTh.className = "staff-col";
+      theadRow.appendChild(nameTh);
+
+      for (let d = startIdx; d < endIdx; d++) {
+        const th = document.createElement("th");
+        th.textContent = (d + 1) + "日";
+        theadRow.appendChild(th);
+      }
+
+      const opTh = document.createElement("th");
+      opTh.textContent = "操作";
+      theadRow.appendChild(opTh);
+
+      // 各スタッフ行作成
+      staffData.forEach((staff, sIdx) => {
+        const tr = document.createElement("tr");
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = staff.name;
+        nameTd.className = "staff-col";
+        nameTd.style.fontWeight = "bold";
+        tr.appendChild(nameTd);
+
+        for (let dIdx = startIdx; dIdx < endIdx; dIdx++) {
+          const td = document.createElement("td");
+          const shiftIdx = staff.shifts[dIdx] || 0;
+
+          if (shiftTypes.length === 0) {
+            td.textContent = "未設定";
+            td.className = "shift-cell color-gray";
+          } else {
+            const safeIdx = shiftIdx < shiftTypes.length ? shiftIdx : 0;
+            const info = shiftTypes[safeIdx];
+            td.textContent = info.label;
+            td.className = "shift-cell " + info.cls;
+            td.onclick = () => {
+              staffData[sIdx].shifts[dIdx] = (safeIdx + 1) % shiftTypes.length;
+              saveData();
+              renderShiftTable();
+            };
+          }
+          tr.appendChild(td);
+        }
+
+        const delTd = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "削除";
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.onclick = () => {
+          if (staffData.length <= 1) return;
+          staffData.splice(sIdx, 1);
+          saveData();
+          renderAll();
+        };
+        delTd.appendChild(delBtn);
+        tr.appendChild(delTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 自動シフト作成（現在表示中の15日間分を自動作成）
+    function autoGenerateShift() {
+      if (shiftTypes.length === 0) return;
+      const startIdx = currentPeriod * 15;
+      const endIdx = startIdx + 15;
+
+      staffData.forEach((staff, sIdx) => {
+        for (let dIdx = startIdx; dIdx < endIdx; dIdx++) {
+          staff.shifts[dIdx] = (sIdx + dIdx + Math.floor(Math.random() * shiftTypes.length)) % shiftTypes.length;
+        }
+      });
+      saveData();
+      renderShiftTable();
+    }
+
+    // 表示中の15日間をすべて休みにリセット
+    function clearAllShifts() {
+      const startIdx = currentPeriod * 15;
+      const endIdx = startIdx + 15;
+
+      staffData.forEach((staff) => {
+        for (let dIdx = startIdx; dIdx < endIdx; dIdx++) {
+          staff.shifts[dIdx] = 0;
+        }
+      });
+      saveData();
+      renderShiftTable();
+    }
+
+    // スタッフ追加
+    function addStaff() {
+      const input = document.getElementById("new-staff-name");
+      const name = input.value.trim();
+      if (!name) return;
+      staffData.push({
+        name: name,
+        shifts: createEmpty30Days(),
+        healthy: true
+      });
+      input.value = "";
+      saveData();
+      renderAll();
+    }
+
+    // 初期名に戻す
+    function resetStaffToDefault() {
+      staffData = [
+        { name: "店長", shifts: createEmpty30Days(), healthy: true },
+        { name: "島田", shifts: createEmpty30Days(), healthy: true }
+      ];
+      saveData();
+      renderAll();
+    }
+
+    // 健康状態確認を描画
+    function renderHealthList() {
+      const container = document.getElementById("health-list");
+      container.innerHTML = "";
+      staffData.forEach((staff, idx) => {
+        const row = document.createElement("div");
+        row.className = "health-row";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = staff.name;
+        nameSpan.style.fontWeight = "bold";
+
+        const badge = document.createElement("span");
+        badge.className = "health-badge " + (staff.healthy ? "health-ok" : "health-warn");
+        badge.textContent = staff.healthy ? "体調良好・出勤OK" : "体調不良・要確認";
+        badge.onclick = () => {
+          staffData[idx].healthy = !staffData[idx].healthy;
+          saveData();
+          renderHealthList();
+        };
+
+        row.appendChild(nameSpan);
+        row.appendChild(badge);
+        container.appendChild(row);
+      });
+    }
+
+    // チャット送信者一覧を更新
+    function updateChatSenderOptions() {
+      const select = document.getElementById("chat-sender");
+      const current = select.value;
+      select.innerHTML = "";
+      staffData.forEach((staff) => {
+        const opt = document.createElement("option");
+        opt.value = staff.name;
+        opt.textContent = staff.name;
+        select.appendChild(opt);
+      });
+      if (staffData.some((s) => s.name === current)) {
+        select.value = current;
+      }
+    }
+
+    // チャット履歴を描画
+    function renderChat() {
+      const box = document.getElementById("chat-messages");
+      box.innerHTML = "";
+
+      if (chatData.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "chat-empty";
+        empty.textContent = "チャット履歴はありません。";
+        box.appendChild(empty);
+        return;
+      }
+
+      chatData.forEach((msg) => {
+        const isMine = msg.sender === "店長";
+        const div = document.createElement("div");
+        div.className = "chat-msg " + (isMine ? "chat-msg--mine" : "chat-msg--other");
+
+        const meta = document.createElement("div");
+        meta.className = "chat-meta";
+        meta.textContent = `${msg.sender} ・ ${msg.time}`;
+
+        const body = document.createElement("div");
+        body.textContent = msg.text;
+
+        div.appendChild(meta);
+        div.appendChild(body);
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // チャット履歴を消去
+    function clearChat() {
+      chatData = [];
+      saveData();
+      renderChat();
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sender = document.getElementById("chat-sender").value;
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      chatData.push({ sender, text, time });
+      input.value = "";
+      saveData();
+      renderChat();
+    });
+
+    function renderAll() {
+      renderShiftTypes();
+      renderShiftTable();
+      renderHealthList();
+      updateChatSenderOptions();
+      renderChat();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
